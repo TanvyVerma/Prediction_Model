@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<div class="app">
+    <div class="card">
+        <h1>🚗 Car Price Predictor</h1>
+        <p class="subtitle">Select company → model → get price</p>
+
+        <form action="/predict" method="post">
+
+            <!-- Company Dropdown -->
+            <div class="input-group">
+                <label>Company</label>
+                <select name="company" id="company" required>
+                    <option value="">Select company</option>
+                    {% for company in companies %}
+                        <option value="{{ company }}">{{ company }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Model Dropdown -->
+            <div class="input-group">
+                <label>Car Model</label>
+                <select name="name" id="model" required>
+                    <option value="">Select model</option>
+                </select>
+            </div>
+
+            <div class="grid">
+                <div class="input-group">
+                    <label>Year</label>
+                    <input type="number" name="year" placeholder="2016" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Kilometers Driven</label>
+                    <input type="number" name="kms_driven" placeholder="45000" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Fuel Type</label>
+                <select name="fuel_type" required>
+                    <option value="">Select fuel type</option>
+                    <option value="Petrol">Petrol</option>
+                    <option value="Diesel">Diesel</option>
+                    <option value="LPG">LPG</option>
+                </select>
+            </div>
+
+            <button type="submit">Predict Price</button>
+        </form>
+
+        {% if prediction_text %}
+            <div class="result">
+                Estimated Price<br>
+                <span>{{ prediction_text }}</span>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.getElementById("company").addEventListener("change", function () {
+    const company = this.value;
+    const modelDropdown = document.getElementById("model");
+
+    modelDropdown.innerHTML = "<option value=''>Loading...</option>";
+
+    fetch("/get_models", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ company: company })
+    })
+    .then(response => response.json())
+    .then(data => {
+        modelDropdown.innerHTML = "<option value=''>Select model</option>";
+        data.forEach(model => {
+            const option = document.createElement("option");
+            option.value = model;
+            option.textContent = model;
+            modelDropdown.appendChild(option);
+        });
+    });
+});
+</script>
+
+</body>
+</html>
